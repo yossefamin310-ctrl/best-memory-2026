@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gift Tree</title>
+<title>Best Memory of 2026</title>
 <meta name="theme-color" content="#dedfda">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -43,9 +43,8 @@ h1{font-size:clamp(42px,8vw,66px)}
 .opened h2{font-size:clamp(30px,5vw,42px);margin-bottom:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
 .card{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
-.card img{display:block;width:100%;max-height:360px;object-fit:cover;cursor:zoom-in}
-.card .tx{padding:16px}
-.card p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}
+.card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;cursor:zoom-in}
+.card .tx{padding:12px 16px}
 .card .from{color:var(--deep);font-weight:600}
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:10}
 .sheet.on{display:flex}
@@ -83,7 +82,7 @@ textarea{min-height:130px;resize:vertical}
 </head>
 <body>
 <div class="wrap">
-<header><span class="logo">Gift Tree</span><button class="sound" id="sound" aria-label="Turn sound on">🔇</button></header>
+<header><span class="logo">Best of 2026</span><button class="sound" id="sound" aria-label="Turn sound on">🔇</button></header>
 <section class="hero">
 <div class="stage">
 <svg id="tree" viewBox="0 0 400 470" role="img" aria-label="A Christmas tree with gifts underneath">
@@ -115,12 +114,13 @@ textarea{min-height:130px;resize:vertical}
 <div class="made" id="made"></div>
 <div class="stat"><b id="num">Counting gifts…</b><span id="when"></span></div>
 <div class="count" id="count"><div><strong id="cd">0</strong><small>days</small></div><div><strong id="ch">0</strong><small>hours</small></div><div><strong id="cm">0</strong><small>minutes</small></div></div>
-<button class="btn" id="leave">🎁 Leave a gift</button>
+<p class="made" style="margin:0 0 14px">Wrap up your favorite photo from this year and leave it under the tree.</p>
+<button class="btn" id="leave">📸 Leave your best memory</button>
 <div class="note" id="note"></div>
 </div>
 </section>
 <section class="opened" id="opened" hidden>
-<h2>The gifts are open 🎉</h2>
+<h2>The best memories of 2026 🎉</h2>
 <div class="grid" id="grid"></div>
 </section>
 </div>
@@ -132,19 +132,17 @@ textarea{min-height:130px;resize:vertical}
 </div></div>
 <div class="sheet" id="s2"><div class="panel">
 <div class="grab"></div>
-<div class="ph"><div><h2>Your message</h2><p id="boxName"></p></div><button class="x" data-close aria-label="Close">×</button></div>
+<div class="ph"><div><h2>Your best memory</h2><p id="boxName"></p></div><button class="x" data-close aria-label="Close">×</button></div>
 <form id="form">
-<label>Your name<input type="text" id="from" maxlength="40" placeholder="So they know who it's from" required></label>
-<label><span class="lab">Your message <small id="len">0/400</small></span>
-<textarea id="msg" maxlength="400" placeholder="Whatever you want to tell them…" required></textarea>
-<span class="hint" id="onlyHint"></span>
-</label>
 <div class="photo">
 <img id="prev" alt="" hidden>
-<label class="pick" for="file" style="margin:0">📷 Add a photo (optional)</label>
+<p class="hint" style="margin:0 0 10px">Pick the one photo from 2026 you most want them to remember.</p>
+<label class="pick" for="file" style="margin:0">📷 Choose a photo</label>
 <input type="file" id="file" accept="image/*">
 <div><button type="button" class="rm" id="rm" hidden>Remove photo</button></div>
 </div>
+<label>Your name <span class="hint">(optional)</span><input type="text" id="from" maxlength="40" placeholder="So they know who it's from"></label>
+<p class="hint" id="onlyHint"></p>
 <p class="err" id="err"></p>
 <div class="foot"><button type="button" class="ghost" id="back">Change the box</button><button class="btn" id="send">Leave it under the tree</button></div>
 </form>
@@ -307,13 +305,13 @@ $("cm").textContent = Math.floor(t / 6e4) % 60;
 }
 function renderTop() {
 $("title").textContent = `${OWNER_NAME}'s tree`;
-document.title = `${OWNER_NAME}'s tree`;
+document.title = `Best memory of 2026 · ${OWNER_NAME}'s tree`;
 $("made").textContent = `Made on ${fmt(day(MADE_DATE))}`;
 const n = boxes.length;
 $("num").textContent = n === 0 ? "No gifts under the tree yet" : n === 1 ? "1 gift under the tree" : `${n} gifts under the tree`;
 $("when").textContent = isOpen() ? `They opened on ${fmt(day(OPEN_DATE))}.` : `They open on ${fmt(day(OPEN_DATE))}.`;
 $("leave").hidden = isOpen();
-$("onlyHint").textContent = `Only ${OWNER_NAME} will read it, on ${fmt(day(OPEN_DATE))}.`;
+$("onlyHint").textContent = `Only ${OWNER_NAME} will see it, on ${fmt(day(OPEN_DATE))}.`;
 drawGifts(); tick();
 }
 let db = null;
@@ -337,7 +335,7 @@ $("opened").hidden = false;
 const grid = $("grid"); grid.replaceChildren();
 try {
 const snap = await getDocs(query(collection(db, "gifts"), orderBy("at")));
-if (snap.empty) { const p = document.createElement("p"); p.textContent = "No gifts were left."; grid.append(p); return; }
+if (snap.empty) { const p = document.createElement("p"); p.textContent = "No memories were left."; grid.append(p); return; }
 snap.forEach(d => {
 const g = d.data();
 const c = document.createElement("article"); c.className = "card";
@@ -347,12 +345,11 @@ im.onclick = () => { $("lightImg").src = g.img; $("light").classList.add("on"); 
 c.append(im);
 }
 const tx = document.createElement("div"); tx.className = "tx";
-const p = document.createElement("p"); p.textContent = g.msg || "";
-const f = document.createElement("div"); f.className = "from"; f.textContent = "— " + (g.from || "Anonymous");
-tx.append(p, f); c.append(tx); grid.append(c);
+const f = document.createElement("div"); f.className = "from"; f.textContent = "From " + (g.from || "someone special");
+tx.append(f); c.append(tx); grid.append(c);
 });
 } catch (e) {
-const p = document.createElement("p"); p.textContent = "The gifts are still locked, or something went wrong loading them."; grid.append(p);
+const p = document.createElement("p"); p.textContent = "The memories are still wrapped, or something went wrong loading them."; grid.append(p);
 }
 }
 const open = id => $(id).classList.add("on");
@@ -364,7 +361,6 @@ addEventListener("keydown", e => { if (e.key === "Escape") { close(); $("light")
 $("leave").onclick = () => open("s1");
 $("next").onclick = () => { $("boxName").textContent = STYLES[chosen].name; close(); open("s2"); };
 $("back").onclick = () => { close(); open("s1"); };
-$("msg").oninput = e => $("len").textContent = `${e.target.value.length}/400`;
 let imgData = null;
 $("file").onchange = async e => {
 const f = e.target.files[0]; if (!f) return;
@@ -398,19 +394,18 @@ im.onerror = bad; im.src = url;
 }
 $("form").onsubmit = async e => {
 e.preventDefault();
-const from = $("from").value.trim(), msg = $("msg").value.trim();
-if (!from || !msg) { $("err").textContent = "Please write your name and a message."; return; }
+const from = $("from").value.trim();
+if (!imgData) { $("err").textContent = "Please choose a photo first."; return; }
 const btn = $("send"); btn.disabled = true; btn.textContent = "Wrapping your gift…";
 try {
 const id = doc(collection(db, "boxes")).id;
 const batch = writeBatch(db);
 batch.set(doc(db, "boxes", id), { style: chosen, at: serverTimestamp() });
-const gift = { from, msg, at: serverTimestamp() };
-if (imgData) gift.img = imgData;
+const gift = { from, img: imgData, at: serverTimestamp() };
 batch.set(doc(db, "gifts", id), gift);
 await batch.commit();
-close(); e.target.reset(); $("rm").click(); $("len").textContent = "0/400";
-toast("Your gift is under the tree 🎁");
+close(); e.target.reset(); $("rm").click();
+toast("Your memory is wrapped and under the tree 🎁");
 } catch (err) {
 $("err").textContent = "Couldn't send your gift. Please try again.";
 }
