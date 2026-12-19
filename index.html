@@ -1,30 +1,32 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>شجرة الهدايا</title>
+<title>Gift Tree</title>
 <meta name="theme-color" content="#dedfda">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#dedfda;--ink:#1b211e;--mute:#5d645f;--deep:#1f3a31;--card:#eceee8;--line:#c3c6bd;--red:#c8402e;--gold:#d9a531}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(ellipse at 50% 20%,#eef0ea,var(--bg) 70%);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
-h1,h2{font-family:"Aref Ruqaa",serif;font-weight:700;line-height:1.1;margin:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#eef0ea,var(--bg) 70%);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-style:italic;line-height:1.05;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
 header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
-.logo{font-family:"Aref Ruqaa",serif;font-size:26px}
+.logo{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:26px}
 .sound{background:none;border:1px solid var(--line);border-radius:99px;width:44px;height:44px}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-bottom:40px}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
-.stage svg{display:block;width:100%;height:auto;max-height:64vh}
+.stage svg{display:block;width:100%;height:auto;max-height:68vh}
 .stage svg .box{cursor:pointer;transition:transform .2s}
 .stage svg .box:hover{transform:translateY(-3px)}
-h1{font-size:clamp(40px,8vw,64px)}
+.lt{animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+h1{font-size:clamp(42px,8vw,66px)}
 .made{color:var(--mute);margin:6px 0 18px}
 .stat{border-top:1px solid var(--line);padding-top:14px}
 .stat b{font-size:18px;display:block}
@@ -63,7 +65,7 @@ textarea{min-height:130px;resize:vertical}
 .boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .opt{background:#f6f7f3;border:2px solid transparent;border-radius:16px;padding:10px 6px;text-align:center;font-size:13px}
 .opt[aria-pressed=true]{border-color:var(--deep)}
-.opt svg{width:64px;height:58px;display:block;margin:0 auto 4px}
+.opt svg{width:72px;height:66px;display:block;margin:0 auto 4px}
 .photo{border:1.5px dashed var(--line);border-radius:14px;padding:14px;text-align:center;margin-bottom:14px}
 .photo input{display:none}
 .photo .pick{display:inline-block;background:#f6f7f3;border-radius:99px;padding:10px 18px;font-weight:600;cursor:pointer}
@@ -75,68 +77,76 @@ textarea{min-height:130px;resize:vertical}
 .light{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
 .light.on{display:flex}
 .light img{max-width:100%;max-height:100%;border-radius:10px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 20px;border-radius:99px;display:none;z-index:30}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 20px;border-radius:99px;display:none;z-index:30;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><span class="logo">شجرة</span><button class="sound" id="sound" aria-label="تشغيل الصوت">🔇</button></header>
+<header><span class="logo">Gift Tree</span><button class="sound" id="sound" aria-label="Turn sound on">🔇</button></header>
 <section class="hero">
 <div class="stage">
-<svg id="tree" viewBox="0 0 400 450" role="img" aria-label="شجرة الكريسماس وتحتها الهدايا">
+<svg id="tree" viewBox="0 0 400 470" role="img" aria-label="A Christmas tree with gifts underneath">
 <defs>
-<radialGradient id="glow" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff8d8" stop-opacity=".6"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient>
-<linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff6d6" stop-opacity=".75"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f6a44"/><stop offset=".45" stop-color="#1d4a30"/><stop offset="1" stop-color="#0e2a1b"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04140b" stop-opacity=".55"/><stop offset=".35" stop-color="#04140b" stop-opacity="0"/></linearGradient>
+<linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5232"/><stop offset="1" stop-color="#3e2614"/></linearGradient>
+<radialGradient id="snow" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e6df"/></radialGradient>
+<radialGradient id="starg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".6" stop-color="#e3b23c"/><stop offset="1" stop-color="#a8781c"/></radialGradient>
+<filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
 </defs>
-<circle cx="200" cy="180" r="190" fill="url(#glow)"/>
-<rect x="186" y="318" width="28" height="40" rx="3" fill="#6b4a2f"/>
-<polygon points="200,30 290,150 110,150" fill="#24493b"/>
-<polygon points="200,80 320,230 80,230" fill="#1f3a31"/>
-<polygon points="200,150 350,325 50,325" fill="#193028"/>
-<path d="M135 140 Q200 170 268 128 M105 220 Q200 255 300 205 M75 312 Q200 345 330 295" stroke="#d9a531" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+<circle cx="200" cy="220" r="200" fill="url(#glow)"/>
+<ellipse cx="200" cy="436" rx="180" ry="26" fill="url(#snow)"/>
+<ellipse cx="200" cy="428" rx="95" ry="10" fill="#0b1f14" opacity=".25" filter="url(#soft)"/>
+<rect x="188" y="372" width="24" height="58" rx="3" fill="url(#trunk)"/>
+<g id="tiers"></g>
+<g id="garland"></g>
 <g id="balls"></g>
-<polygon points="200,8 207,24 224,25 211,36 215,53 200,44 185,53 189,36 176,25 193,24" fill="#d9a531"/>
+<g id="lights"></g>
+<circle cx="200" cy="34" r="22" fill="#ffe9a0" opacity=".55" filter="url(#soft)"/>
+<polygon points="200,12 206.5,27 222,28.5 210,38.5 214,54 200,45.5 186,54 190,38.5 178,28.5 193.5,27" fill="url(#starg)" stroke="#8d6414" stroke-width=".8"/>
 <g id="gifts"></g>
 </svg>
 </div>
 <div>
-<h1 id="title">شجرة الهدايا</h1>
+<h1 id="title">Gift Tree</h1>
 <div class="made" id="made"></div>
-<div class="stat"><b id="num">بنعد الهدايا…</b><span id="when"></span></div>
-<div class="count" id="count"><div><strong id="cd">٠</strong><small>يوم</small></div><div><strong id="ch">٠</strong><small>ساعة</small></div><div><strong id="cm">٠</strong><small>دقيقة</small></div></div>
-<button class="btn" id="leave">🎁 سيب هدية</button>
+<div class="stat"><b id="num">Counting gifts…</b><span id="when"></span></div>
+<div class="count" id="count"><div><strong id="cd">0</strong><small>days</small></div><div><strong id="ch">0</strong><small>hours</small></div><div><strong id="cm">0</strong><small>minutes</small></div></div>
+<button class="btn" id="leave">🎁 Leave a gift</button>
 <div class="note" id="note"></div>
 </div>
 </section>
 <section class="opened" id="opened" hidden>
-<h2>الهدايا اتفتحت 🎉</h2>
+<h2>The gifts are open 🎉</h2>
 <div class="grid" id="grid"></div>
 </section>
 </div>
 <div class="sheet" id="s1"><div class="panel">
 <div class="grab"></div>
-<div class="ph"><div><h2>اختار علبتك</h2><p>دي اللي هتبان للكل تحت الشجرة</p></div><button class="x" data-close>×</button></div>
+<div class="ph"><div><h2>Pick your box</h2><p>This is what everyone sees under the tree</p></div><button class="x" data-close aria-label="Close">×</button></div>
 <div class="boxes" id="boxes"></div>
-<button class="btn" id="next">التالي</button>
+<button class="btn" id="next">Next</button>
 </div></div>
 <div class="sheet" id="s2"><div class="panel">
 <div class="grab"></div>
-<div class="ph"><div><h2>رسالتك</h2><p id="boxName"></p></div><button class="x" data-close>×</button></div>
+<div class="ph"><div><h2>Your message</h2><p id="boxName"></p></div><button class="x" data-close aria-label="Close">×</button></div>
 <form id="form">
-<label>اسمك<input type="text" id="from" maxlength="40" placeholder="عشان يعرف الهدية من مين" required></label>
-<label><span class="lab">رسالتك <small id="len">٠/٤٠٠</small></span>
-<textarea id="msg" maxlength="400" placeholder="اكتب اللي نفسك تقوله…" required></textarea>
+<label>Your name<input type="text" id="from" maxlength="40" placeholder="So they know who it's from" required></label>
+<label><span class="lab">Your message <small id="len">0/400</small></span>
+<textarea id="msg" maxlength="400" placeholder="Whatever you want to tell them…" required></textarea>
 <span class="hint" id="onlyHint"></span>
 </label>
 <div class="photo">
 <img id="prev" alt="" hidden>
-<label class="pick" for="file" style="margin:0">📷 ضيف صورة (اختياري)</label>
+<label class="pick" for="file" style="margin:0">📷 Add a photo (optional)</label>
 <input type="file" id="file" accept="image/*">
-<div><button type="button" class="rm" id="rm" hidden>شيل الصورة</button></div>
+<div><button type="button" class="rm" id="rm" hidden>Remove photo</button></div>
 </div>
 <p class="err" id="err"></p>
-<div class="foot"><button type="button" class="ghost" id="back">غيّر العلبة</button><button class="btn" id="send">حطها تحت الشجرة</button></div>
+<div class="foot"><button type="button" class="ghost" id="back">Change the box</button><button class="btn" id="send">Leave it under the tree</button></div>
 </form>
 </div></div>
 <div class="light" id="light"><img id="lightImg" alt=""></div>
@@ -156,87 +166,168 @@ appId: "1:123149937649:web:a298966abee636347c7250"
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, writeBatch, onSnapshot, getDocs, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $ = id => document.getElementById(id);
-const ar = n => Number(n).toLocaleString("ar-EG");
 const day = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
-const fmt = d => d.toLocaleDateString("ar-EG", { day:"numeric", month:"long", year:"numeric" });
+const fmt = d => d.toLocaleDateString("en-US", { month:"long", day:"numeric", year:"numeric" });
 const isOpen = () => Date.now() >= day(OPEN_DATE).getTime();
 const NS = "http://www.w3.org/2000/svg";
 const el = (t, a={}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+let seed = 11;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const TIERS = [[22,52,92],[62,78,150],[105,106,212],[150,132,272],[198,156,332],[250,176,388]];
+const edgeX = (t, y, side) => 200 + side * t[1] * (y - t[0]) / (t[2] - t[0]);
+TIERS.forEach((t, ti) => {
+const [top, hw, bot] = t;
+const g = el("g");
+const pts = [[200, top]];
+const steps = 7;
+for (let i = 1; i <= steps; i++) { const y = top + (bot - top) * i / steps; const x = edgeX(t, y, -1); pts.push([x - (i % 2 ? 4 : -2), y - (i % 2 ? 2 : 0)]); }
+const tips = 9 + ti;
+for (let i = 0; i <= tips; i++) { const x = 200 - hw + 2 * hw * i / tips; pts.push([x, bot + (i % 2 ? -10 : 4) + rnd() * 4]); }
+for (let i = steps; i >= 1; i--) { const y = top + (bot - top) * i / steps; const x = edgeX(t, y, 1); pts.push([x + (i % 2 ? 4 : -2), y - (i % 2 ? 2 : 0)]); }
+const d = "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") + " Z";
+g.append(el("path", { d, fill: "url(#leaf)" }));
+for (let n = 0; n < 90 + ti * 40; n++) {
+const y = top + 6 + rnd() * (bot - top - 4);
+const l = edgeX(t, y, -1) + 3, r = edgeX(t, y, 1) - 3;
+if (r <= l) continue;
+const x = l + rnd() * (r - l);
+const side = x < 200 ? -1 : 1, len = 5 + rnd() * 9;
+const light = x < 200 - hw * .2 ? 1 : 0;
+const cols = light ? ["#4f8a5e","#3d7a4f","#5c9a68"] : ["#1b4a2f","#143d26","#2a5e3c"];
+g.append(el("line", { x1: x.toFixed(1), y1: y.toFixed(1), x2: (x + side * len * .8).toFixed(1), y2: (y + len * .6).toFixed(1), stroke: cols[Math.floor(rnd() * 3)], "stroke-width": (1 + rnd()).toFixed(1), "stroke-linecap": "round", opacity: (.55 + rnd() * .45).toFixed(2) }));
+}
+if (ti > 0) g.append(el("path", { d, fill: "url(#shade)" }));
+$("tiers").append(g);
+});
+const garl = [[118,128,282,112],[96,200,306,182],[76,266,326,248],[60,330,342,312]];
+garl.forEach(([x1,y1,x2,y2]) => {
+const mx = (x1 + x2) / 2, my = Math.max(y1, y2) + 26;
+$("garland").append(el("path", { d:`M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`, stroke:"#d9b24a", "stroke-width":"2.2", fill:"none", opacity:".8", "stroke-dasharray":"1 4", "stroke-linecap":"round" }));
+for (let i = 1; i < 12; i++) {
+const tt = i / 12, x = (1-tt)*(1-tt)*x1 + 2*(1-tt)*tt*mx + tt*tt*x2, y = (1-tt)*(1-tt)*y1 + 2*(1-tt)*tt*my + tt*tt*y2;
+const c = ["#ffe08a","#ffd36b","#fff1c2","#ffb37a"][i % 4];
+const lg = el("g", { class:"lt", style:`animation-delay:${(rnd()*2.6).toFixed(2)}s` });
+lg.append(el("circle", { cx:x.toFixed(1), cy:y.toFixed(1), r:5, fill:c, opacity:".7", filter:"url(#blur)" }));
+lg.append(el("circle", { cx:x.toFixed(1), cy:y.toFixed(1), r:1.8, fill:"#fffbe8" }));
+$("lights").append(lg);
+}
+});
+const BALL_COLORS = [["#e2523f","#8e1d12"],["#d9a531","#8a5f0c"],["#3f74c4","#173a73"],["#eef0ea","#9aa39b"],["#b5304a","#5e0f20"]];
+for (let i = 0; i < 26; i++) {
+const t = TIERS[1 + Math.floor(rnd() * 5)];
+const y = t[0] + (t[2] - t[0]) * (.45 + rnd() * .45);
+const l = edgeX(t, y, -1) + 12, r = edgeX(t, y, 1) - 12;
+if (r <= l) continue;
+const x = l + rnd() * (r - l), rad = 5.5 + rnd() * 3.5;
+const [c1, c2] = BALL_COLORS[i % BALL_COLORS.length];
+const gid = "bg" + i;
+const gr = el("radialGradient", { id:gid, cx:"35%", cy:"30%", r:"75%" });
+gr.append(el("stop", { offset:"0", "stop-color":"#fff", "stop-opacity":".9" }));
+gr.append(el("stop", { offset:".25", "stop-color":c1 }));
+gr.append(el("stop", { offset:"1", "stop-color":c2 }));
+document.querySelector("#tree defs").append(gr);
+$("balls").append(el("line", { x1:x, y1:y - rad - 5, x2:x, y2:y - rad, stroke:"#c9a23e", "stroke-width":".8" }));
+$("balls").append(el("rect", { x:x - 2, y:y - rad - 2, width:4, height:3, fill:"#c9a23e" }));
+$("balls").append(el("circle", { cx:x, cy:y, r:rad, fill:`url(#${gid})` }));
+}
 const STYLES = {
-red: { name:"علبة حمرا لامعة، شريطة نحاس", box:"#c8402e", rib:"#d9a531", shine:true },
-blue: { name:"علبة زرقا، شريطة بيضا", box:"#2f6fb5", rib:"#f4f1e8" },
-gold: { name:"علبة دهبي، شريطة حمرا", box:"#d9a531", rib:"#c8402e", shine:true },
-purple: { name:"علبة موف، شريطة دهبي", box:"#7a3f8f", rib:"#f2d16b" },
-green: { name:"علبة خضرا، شريطة بيضا", box:"#2e8a63", rib:"#f4f1e8" },
-white: { name:"علبة بيضا، شريطة حمرا", box:"#f4f1e8", rib:"#c8402e", dots:true },
+red: { name:"Glossy red box, brass ribbon", box:"#c8402e", rib:"#d9a531", shine:true },
+blue: { name:"Blue box, white ribbon", box:"#2f6fb5", rib:"#f4f1e8" },
+gold: { name:"Gold box, red ribbon", box:"#d9a531", rib:"#c8402e", shine:true },
+purple: { name:"Purple box, gold ribbon", box:"#7a3f8f", rib:"#f2d16b" },
+green: { name:"Green box, white ribbon", box:"#2e8a63", rib:"#f4f1e8" },
+white: { name:"Polka-dot white box, red ribbon", box:"#f4f1e8", rib:"#c8402e", dots:true },
 };
 let chosen = "red";
+const poly = (pts, fill, extra={}) => el("polygon", Object.assign({ points: pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill }, extra));
 function drawBox(g, x, y, w, h, s) {
 const st = STYLES[s] || STYLES.red;
-g.append(el("rect", { x, y, width:w, height:h, rx:3, fill:st.box, stroke:"#0002" }));
-if (st.dots) for (let i=0;i<4;i++) g.append(el("circle", { cx:x+w*(.2+.2*i), cy:y+h*(i%2?.3:.75), r:1.8, fill:st.rib, opacity:.6 }));
-g.append(el("rect", { x:x+w/2-w*.09, y, width:w*.18, height:h, fill:st.rib }));
-g.append(el("rect", { x, y:y+h/2-h*.1, width:w, height:h*.2, fill:st.rib }));
-const c = x + w/2, b = w*.3;
-g.append(el("path", { d:`M${c} ${y} q${-b} ${-b*.9} ${-b*1.1} ${-b*.15} q${b*.3} ${b*.45} ${b*1.1} ${b*.15} q${b} ${-b*.9} ${b*1.1} ${-b*.15} q${-b*.3} ${b*.45} ${-b*1.1} ${b*.15}`, fill:st.rib }));
-if (st.shine) g.append(el("rect", { x, y, width:w, height:h, rx:3, fill:"url(#shine)" }));
+const dx = w * .3, dy = w * .18;
+const F = [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+const T = [[x,y],[x+dx,y-dy],[x+w+dx,y-dy],[x+w,y]];
+const S = [[x+w,y],[x+w+dx,y-dy],[x+w+dx,y+h-dy],[x+w,y+h]];
+g.append(el("ellipse", { cx:x+w/2+dx/2, cy:y+h+1, rx:w*.7, ry:3.5, fill:"#0b1f14", opacity:".22" }));
+g.append(poly(F, st.box));
+g.append(poly(S, st.box)); g.append(poly(S, "#000", { opacity:".28" }));
+g.append(poly(T, st.box)); g.append(poly(T, "#fff", { opacity:".22" }));
+if (st.dots) for (let i = 0; i < 6; i++) g.append(el("circle", { cx:x+w*(.15+.14*i), cy:y+h*(i%2?.28:.72), r:Math.max(1.2, w*.04), fill:st.rib, opacity:".7" }));
+const rw = w * .14, rd = rw / 2;
+const cx = x + w/2;
+g.append(poly([[cx-rd,y],[cx+rd,y],[cx+rd,y+h],[cx-rd,y+h]], st.rib));
+g.append(poly([[cx-rd,y],[cx-rd+dx,y-dy],[cx+rd+dx,y-dy],[cx+rd,y]], st.rib));
+g.append(poly([[x+dx/2,y-dy/2-rd*.6],[x+w+dx/2,y-dy/2-rd*.6],[x+w+dx/2,y-dy/2+rd*.6],[x+dx/2,y-dy/2+rd*.6]], st.rib));
+const my = y + h/2;
+g.append(poly([[x+w,my-rd],[x+w+dx,my-rd-dy],[x+w+dx,my+rd-dy],[x+w,my+rd]], st.rib));
+g.append(poly([[x+w,my-rd],[x+w+dx,my-rd-dy],[x+w+dx,my+rd-dy],[x+w,my+rd]], "#000", { opacity:".25" }));
+g.append(poly([[cx-rd,y],[cx+rd,y],[cx+rd,y+h],[cx-rd,y+h]], "#000", { opacity:".06" }));
+const bx = cx + dx/2, by = y - dy/2, L = w * .22;
+g.append(el("path", { d:`M${bx} ${by} q${-L*.4} ${L*.7} ${-L*.9} ${L*.9}`, stroke:st.rib, "stroke-width":rw*.8, fill:"none", "stroke-linecap":"round" }));
+g.append(el("path", { d:`M${bx} ${by} q${L*.4} ${L*.7} ${L*.9} ${L*.8}`, stroke:st.rib, "stroke-width":rw*.8, fill:"none", "stroke-linecap":"round" }));
+g.append(el("ellipse", { cx:bx-L*.55, cy:by-L*.35, rx:L*.62, ry:L*.36, transform:`rotate(-20 ${bx-L*.55} ${by-L*.35})`, fill:st.rib, stroke:"#0003", "stroke-width":".6" }));
+g.append(el("ellipse", { cx:bx+L*.55, cy:by-L*.35, rx:L*.62, ry:L*.36, transform:`rotate(20 ${bx+L*.55} ${by-L*.35})`, fill:st.rib, stroke:"#0003", "stroke-width":".6" }));
+g.append(el("ellipse", { cx:bx-L*.55, cy:by-L*.35, rx:L*.3, ry:L*.14, transform:`rotate(-20 ${bx-L*.55} ${by-L*.35})`, fill:"#000", opacity:".22" }));
+g.append(el("ellipse", { cx:bx+L*.55, cy:by-L*.35, rx:L*.3, ry:L*.14, transform:`rotate(20 ${bx+L*.55} ${by-L*.35})`, fill:"#000", opacity:".22" }));
+g.append(el("circle", { cx:bx, cy:by-L*.2, r:rw*.55, fill:st.rib, stroke:"#0003", "stroke-width":".6" }));
+if (st.shine) g.append(poly([[x+w*.08,y+2],[x+w*.32,y+2],[x+w*.12,y+h-2],[x+w*.02,y+h-2]], "#fff", { opacity:".18" }));
+g.append(poly([[x,y],[x+w,y],[x+w,y+1.2],[x,y+1.2]], "#fff", { opacity:".25" }));
 }
-[[170,120,"#c8402e"],[235,135,"#f4f1e8"],[140,200,"#d9a531"],[210,210,"#c8402e"],[270,190,"#2f6fb5"],[110,290,"#f4f1e8"],[180,300,"#d9a531"],[250,285,"#c8402e"],[310,300,"#d9a531"],[195,165,"#2f6fb5"]]
-.forEach(([x,y,c]) => $("balls").append(el("circle", { cx:x, cy:y, r:7, fill:c })));
 Object.entries(STYLES).forEach(([k, st]) => {
 const b = document.createElement("button");
 b.type = "button"; b.className = "opt"; b.setAttribute("aria-pressed", k === chosen);
-const s = el("svg", { viewBox:"0 0 64 58" }); drawBox(s, 12, 18, 40, 36, k); b.append(s);
-b.append(document.createTextNode(st.name.split("،")[0]));
+const s = el("svg", { viewBox:"0 0 72 66" });
+drawBox(s, 12, 26, 38, 34, k); b.append(s);
+b.append(document.createTextNode(st.name.split(",")[0]));
 b.onclick = () => { chosen = k; document.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", o === b)); };
 $("boxes").append(b);
 });
 let boxes = [];
 function drawGifts() {
 const g = $("gifts"); g.replaceChildren();
-const list = boxes.slice(0, 30);
-list.forEach((bx, i) => {
-const row = Math.floor(i / 8), col = i % 8;
-const w = 30 + (i*7) % 14, h = 24 + (i*5) % 16;
-const x = 44 + col*40 + (row % 2 ? 20 : 0) + (i*3) % 6;
-const y = 440 - row*28 - h;
+const list = boxes.slice(0, 24);
+const pos = list.map((bx, i) => {
+const row = Math.floor(i / 7), col = i % 7;
+const w = 28 + (i*7) % 14, h = 22 + (i*5) % 14;
+return { bx, i, w, h, x: 40 + col*44 + (row % 2 ? 20 : 0) + (i*3) % 6, y: 452 - row*24 - h };
+});
+pos.sort((a, b) => a.y + a.h - (b.y + b.h)).sort((a, b) => Math.floor(b.i / 7) - Math.floor(a.i / 7));
+pos.forEach(p => {
 const gr = el("g", { class:"box" });
-gr.append(el("title")); gr.lastChild.textContent = "هدية";
-drawBox(gr, x, y, w, h, bx.style);
-gr.onclick = () => toast(isOpen() ? "انزل تحت عشان تشوف الهدايا" : `متغلفة لحد ${fmt(day(OPEN_DATE))} 🎁`);
+gr.append(el("title")); gr.lastChild.textContent = "A gift";
+drawBox(gr, p.x, p.y, p.w, p.h, p.bx.style);
+gr.onclick = () => toast(isOpen() ? "Scroll down to see the gifts" : `Wrapped until ${fmt(day(OPEN_DATE))} 🎁`);
 g.append(gr);
 });
 }
 function tick() {
 const t = day(OPEN_DATE).getTime() - Date.now();
 if (t <= 0) { $("count").hidden = true; return; }
-$("cd").textContent = ar(Math.floor(t / 864e5));
-$("ch").textContent = ar(Math.floor(t / 36e5) % 24);
-$("cm").textContent = ar(Math.floor(t / 6e4) % 60);
+$("cd").textContent = Math.floor(t / 864e5);
+$("ch").textContent = Math.floor(t / 36e5) % 24;
+$("cm").textContent = Math.floor(t / 6e4) % 60;
 }
 function renderTop() {
-$("title").textContent = `شجرة ${OWNER_NAME}`;
-document.title = $("title").textContent;
-$("made").textContent = `اتعملت يوم ${fmt(day(MADE_DATE))}`;
+$("title").textContent = `${OWNER_NAME}'s tree`;
+document.title = `${OWNER_NAME}'s tree`;
+$("made").textContent = `Made on ${fmt(day(MADE_DATE))}`;
 const n = boxes.length;
-$("num").textContent = n === 0 ? "لسه مفيش هدايا تحت الشجرة" : n === 1 ? "هدية واحدة تحت الشجرة" : n === 2 ? "هديتين تحت الشجرة" : `${ar(n)} ${n <= 10 ? "هدايا" : "هدية"} تحت الشجرة`;
-$("when").textContent = isOpen() ? `اتفتحت يوم ${fmt(day(OPEN_DATE))}.` : `هتتفتح يوم ${fmt(day(OPEN_DATE))}.`;
+$("num").textContent = n === 0 ? "No gifts under the tree yet" : n === 1 ? "1 gift under the tree" : `${n} gifts under the tree`;
+$("when").textContent = isOpen() ? `They opened on ${fmt(day(OPEN_DATE))}.` : `They open on ${fmt(day(OPEN_DATE))}.`;
 $("leave").hidden = isOpen();
-$("onlyHint").textContent = `${OWNER_NAME} بس هيقراها، يوم ${fmt(day(OPEN_DATE))}.`;
+$("onlyHint").textContent = `Only ${OWNER_NAME} will read it, on ${fmt(day(OPEN_DATE))}.`;
 drawGifts(); tick();
 }
 let db = null;
 try {
 db = getFirestore(initializeApp(firebaseConfig));
 } catch (e) {
-$("note").textContent = "في مشكلة في إعدادات Firebase.";
+$("note").textContent = "Something is wrong with the Firebase settings.";
 $("leave").disabled = true;
 }
 if (db) {
 onSnapshot(query(collection(db, "boxes"), orderBy("at")), snap => {
 boxes = snap.docs.map(d => d.data());
 renderTop();
-}, () => { $("note").textContent = "مقدرتش أحمّل الهدايا، جرّب تاني."; });
+}, () => { $("note").textContent = "Couldn't load the gifts. Try refreshing."; });
 if (isOpen()) loadOpened();
 }
 renderTop();
@@ -246,22 +337,22 @@ $("opened").hidden = false;
 const grid = $("grid"); grid.replaceChildren();
 try {
 const snap = await getDocs(query(collection(db, "gifts"), orderBy("at")));
-if (snap.empty) { const p = document.createElement("p"); p.textContent = "مفيش هدايا اتسابت."; grid.append(p); return; }
+if (snap.empty) { const p = document.createElement("p"); p.textContent = "No gifts were left."; grid.append(p); return; }
 snap.forEach(d => {
 const g = d.data();
 const c = document.createElement("article"); c.className = "card";
 if (typeof g.img === "string" && g.img.startsWith("data:image/")) {
-const im = document.createElement("img"); im.src = g.img; im.alt = "صورة من " + (g.from || "حد"); im.loading = "lazy";
+const im = document.createElement("img"); im.src = g.img; im.alt = "Photo from " + (g.from || "someone"); im.loading = "lazy";
 im.onclick = () => { $("lightImg").src = g.img; $("light").classList.add("on"); };
 c.append(im);
 }
 const tx = document.createElement("div"); tx.className = "tx";
 const p = document.createElement("p"); p.textContent = g.msg || "";
-const f = document.createElement("div"); f.className = "from"; f.textContent = "— " + (g.from || "من غير اسم");
+const f = document.createElement("div"); f.className = "from"; f.textContent = "— " + (g.from || "Anonymous");
 tx.append(p, f); c.append(tx); grid.append(c);
 });
 } catch (e) {
-const p = document.createElement("p"); p.textContent = "الهدايا لسه مقفولة أو حصلت مشكلة في التحميل."; grid.append(p);
+const p = document.createElement("p"); p.textContent = "The gifts are still locked, or something went wrong loading them."; grid.append(p);
 }
 }
 const open = id => $(id).classList.add("on");
@@ -273,16 +364,16 @@ addEventListener("keydown", e => { if (e.key === "Escape") { close(); $("light")
 $("leave").onclick = () => open("s1");
 $("next").onclick = () => { $("boxName").textContent = STYLES[chosen].name; close(); open("s2"); };
 $("back").onclick = () => { close(); open("s1"); };
-$("msg").oninput = e => $("len").textContent = `${ar(e.target.value.length)}/٤٠٠`;
+$("msg").oninput = e => $("len").textContent = `${e.target.value.length}/400`;
 let imgData = null;
 $("file").onchange = async e => {
 const f = e.target.files[0]; if (!f) return;
 $("err").textContent = "";
-if (!f.type.startsWith("image/")) { $("err").textContent = "اختار صورة بس."; return; }
+if (!f.type.startsWith("image/")) { $("err").textContent = "Please pick an image."; return; }
 try {
 imgData = await shrink(f);
 $("prev").src = imgData; $("prev").hidden = false; $("rm").hidden = false;
-} catch { $("err").textContent = "مقدرتش أقرا الصورة دي، جرّب صورة تانية."; }
+} catch { $("err").textContent = "Couldn't read that photo. Try another one."; }
 };
 $("rm").onclick = () => { imgData = null; $("file").value = ""; $("prev").hidden = true; $("rm").hidden = true; };
 function shrink(file) {
@@ -308,8 +399,8 @@ im.onerror = bad; im.src = url;
 $("form").onsubmit = async e => {
 e.preventDefault();
 const from = $("from").value.trim(), msg = $("msg").value.trim();
-if (!from || !msg) { $("err").textContent = "اكتب اسمك ورسالتك."; return; }
-const btn = $("send"); btn.disabled = true; btn.textContent = "بنغلّف الهدية…";
+if (!from || !msg) { $("err").textContent = "Please write your name and a message."; return; }
+const btn = $("send"); btn.disabled = true; btn.textContent = "Wrapping your gift…";
 try {
 const id = doc(collection(db, "boxes")).id;
 const batch = writeBatch(db);
@@ -318,12 +409,12 @@ const gift = { from, msg, at: serverTimestamp() };
 if (imgData) gift.img = imgData;
 batch.set(doc(db, "gifts", id), gift);
 await batch.commit();
-close(); e.target.reset(); $("rm").click(); $("len").textContent = "٠/٤٠٠";
-toast("هديتك اتحطت تحت الشجرة 🎁");
+close(); e.target.reset(); $("rm").click(); $("len").textContent = "0/400";
+toast("Your gift is under the tree 🎁");
 } catch (err) {
-$("err").textContent = "مقدرتش أبعت الهدية، جرّب تاني.";
+$("err").textContent = "Couldn't send your gift. Please try again.";
 }
-btn.disabled = false; btn.textContent = "حطها تحت الشجرة";
+btn.disabled = false; btn.textContent = "Leave it under the tree";
 };
 let ac = null, playing = null;
 $("sound").onclick = () => {
