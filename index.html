@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شجرة الهدايا</title>
+<meta name="theme-color" content="#dedfda">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dedfda;--ink:#1b211e;--mute:#5d645f;--deep:#1f3a31;--card:#eceee8;--line:#c3c6bd;--red:#c8402e;--gold:#d9a531}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#eef0ea,var(--bg) 70%);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2{font-family:"Aref Ruqaa",serif;font-weight:700;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-family:"Aref Ruqaa",serif;font-size:26px}
+.sound{background:none;border:1px solid var(--line);border-radius:99px;width:44px;height:44px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-bottom:40px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.stage svg{display:block;width:100%;height:auto;max-height:64vh}
+.stage svg .box{cursor:pointer;transition:transform .2s}
+.stage svg .box:hover{transform:translateY(-3px)}
+h1{font-size:clamp(40px,8vw,64px)}
+.made{color:var(--mute);margin:6px 0 18px}
+.stat{border-top:1px solid var(--line);padding-top:14px}
+.stat b{font-size:18px;display:block}
+.stat span{color:var(--mute)}
+.count{display:flex;gap:10px;margin:16px 0 22px}
+.count div{background:var(--card);border-radius:14px;padding:10px 0;text-align:center;flex:1}
+.count strong{display:block;font-size:28px;line-height:1.1;color:var(--deep)}
+.count small{color:var(--mute);font-size:13px}
+.btn{background:var(--deep);color:#fff;border:0;border-radius:99px;padding:14px 28px;min-height:52px;font-weight:600;font-size:17px;width:100%}
+.btn[disabled]{opacity:.55;cursor:default}
+.ghost{background:none;border:0;text-decoration:underline;font-weight:600;min-height:48px;padding:0 6px}
+.note{color:var(--mute);font-size:14px;margin-top:10px;min-height:1.4em}
+.opened{padding:10px 0 60px}
+.opened h2{font-size:clamp(30px,5vw,42px);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.card{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.card img{display:block;width:100%;max-height:360px;object-fit:cover;cursor:zoom-in}
+.card .tx{padding:16px}
+.card p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}
+.card .from{color:var(--deep);font-weight:600}
+.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.panel{background:#eceee8;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:14px 22px 22px;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:44px;height:5px;background:var(--line);border-radius:9px;margin:0 auto 14px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.ph h2{font-size:30px}
+.ph p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.x{background:none;border:0;font-size:26px;width:44px;height:44px;line-height:1}
+label{display:grid;gap:6px;font-weight:600;font-size:15px;margin-bottom:14px}
+.lab{display:flex;justify-content:space-between}
+.lab small{color:var(--mute);font-weight:400}
+input[type=text],textarea{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:#f6f7f3;font-size:16px}
+textarea{min-height:130px;resize:vertical}
+.hint{color:var(--mute);font-size:13px;font-weight:400;margin:0}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.opt{background:#f6f7f3;border:2px solid transparent;border-radius:16px;padding:10px 6px;text-align:center;font-size:13px}
+.opt[aria-pressed=true]{border-color:var(--deep)}
+.opt svg{width:64px;height:58px;display:block;margin:0 auto 4px}
+.photo{border:1.5px dashed var(--line);border-radius:14px;padding:14px;text-align:center;margin-bottom:14px}
+.photo input{display:none}
+.photo .pick{display:inline-block;background:#f6f7f3;border-radius:99px;padding:10px 18px;font-weight:600;cursor:pointer}
+.photo img{max-width:100%;max-height:220px;border-radius:12px;display:block;margin:0 auto 10px}
+.rm{background:none;border:0;color:var(--red);min-height:40px}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin:0 0 8px}
+.foot{display:flex;gap:12px;align-items:center}
+.foot .btn{flex:1}
+.light{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.light.on{display:flex}
+.light img{max-width:100%;max-height:100%;border-radius:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 20px;border-radius:99px;display:none;z-index:30}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="logo">شجرة</span><button class="sound" id="sound" aria-label="تشغيل الصوت">🔇</button></header>
+<section class="hero">
+<div class="stage">
+<svg id="tree" viewBox="0 0 400 450" role="img" aria-label="شجرة الكريسماس وتحتها الهدايا">
+<defs>
+<radialGradient id="glow" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff8d8" stop-opacity=".6"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<circle cx="200" cy="180" r="190" fill="url(#glow)"/>
+<rect x="186" y="318" width="28" height="40" rx="3" fill="#6b4a2f"/>
+<polygon points="200,30 290,150 110,150" fill="#24493b"/>
+<polygon points="200,80 320,230 80,230" fill="#1f3a31"/>
+<polygon points="200,150 350,325 50,325" fill="#193028"/>
+<path d="M135 140 Q200 170 268 128 M105 220 Q200 255 300 205 M75 312 Q200 345 330 295" stroke="#d9a531" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+<g id="balls"></g>
+<polygon points="200,8 207,24 224,25 211,36 215,53 200,44 185,53 189,36 176,25 193,24" fill="#d9a531"/>
+<g id="gifts"></g>
+</svg>
+</div>
+<div>
+<h1 id="title">شجرة الهدايا</h1>
+<div class="made" id="made"></div>
+<div class="stat"><b id="num">بنعد الهدايا…</b><span id="when"></span></div>
+<div class="count" id="count"><div><strong id="cd">٠</strong><small>يوم</small></div><div><strong id="ch">٠</strong><small>ساعة</small></div><div><strong id="cm">٠</strong><small>دقيقة</small></div></div>
+<button class="btn" id="leave">🎁 سيب هدية</button>
+<div class="note" id="note"></div>
+</div>
+</section>
+<section class="opened" id="opened" hidden>
+<h2>الهدايا اتفتحت 🎉</h2>
+<div class="grid" id="grid"></div>
+</section>
+</div>
+<div class="sheet" id="s1"><div class="panel">
+<div class="grab"></div>
+<div class="ph"><div><h2>اختار علبتك</h2><p>دي اللي هتبان للكل تحت الشجرة</p></div><button class="x" data-close>×</button></div>
+<div class="boxes" id="boxes"></div>
+<button class="btn" id="next">التالي</button>
+</div></div>
+<div class="sheet" id="s2"><div class="panel">
+<div class="grab"></div>
+<div class="ph"><div><h2>رسالتك</h2><p id="boxName"></p></div><button class="x" data-close>×</button></div>
+<form id="form">
+<label>اسمك<input type="text" id="from" maxlength="40" placeholder="عشان يعرف الهدية من مين" required></label>
+<label><span class="lab">رسالتك <small id="len">٠/٤٠٠</small></span>
+<textarea id="msg" maxlength="400" placeholder="اكتب اللي نفسك تقوله…" required></textarea>
+<span class="hint" id="onlyHint"></span>
+</label>
+<div class="photo">
+<img id="prev" alt="" hidden>
+<label class="pick" for="file" style="margin:0">📷 ضيف صورة (اختياري)</label>
+<input type="file" id="file" accept="image/*">
+<div><button type="button" class="rm" id="rm" hidden>شيل الصورة</button></div>
+</div>
+<p class="err" id="err"></p>
+<div class="foot"><button type="button" class="ghost" id="back">غيّر العلبة</button><button class="btn" id="send">حطها تحت الشجرة</button></div>
+</form>
+</div></div>
+<div class="light" id="light"><img id="lightImg" alt=""></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+const OWNER_NAME = "Yossef";
+const OPEN_DATE = "2026-12-25";
+const MADE_DATE = "2026-12-19";
+const firebaseConfig = {
+apiKey: "AIzaSyCHHFo2SnMWgQysbaGFeo3NGKU3jxYKkGE",
+authDomain: "yossef-gift-tree.firebaseapp.com",
+projectId: "yossef-gift-tree",
+storageBucket: "yossef-gift-tree.firebasestorage.app",
+messagingSenderId: "123149937649",
+appId: "1:123149937649:web:a298966abee636347c7250"
+};
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, writeBatch, onSnapshot, getDocs, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $ = id => document.getElementById(id);
+const ar = n => Number(n).toLocaleString("ar-EG");
+const day = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const fmt = d => d.toLocaleDateString("ar-EG", { day:"numeric", month:"long", year:"numeric" });
+const isOpen = () => Date.now() >= day(OPEN_DATE).getTime();
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a={}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const STYLES = {
+red: { name:"علبة حمرا لامعة، شريطة نحاس", box:"#c8402e", rib:"#d9a531", shine:true },
+blue: { name:"علبة زرقا، شريطة بيضا", box:"#2f6fb5", rib:"#f4f1e8" },
+gold: { name:"علبة دهبي، شريطة حمرا", box:"#d9a531", rib:"#c8402e", shine:true },
+purple: { name:"علبة موف، شريطة دهبي", box:"#7a3f8f", rib:"#f2d16b" },
+green: { name:"علبة خضرا، شريطة بيضا", box:"#2e8a63", rib:"#f4f1e8" },
+white: { name:"علبة بيضا، شريطة حمرا", box:"#f4f1e8", rib:"#c8402e", dots:true },
+};
+let chosen = "red";
+function drawBox(g, x, y, w, h, s) {
+const st = STYLES[s] || STYLES.red;
+g.append(el("rect", { x, y, width:w, height:h, rx:3, fill:st.box, stroke:"#0002" }));
+if (st.dots) for (let i=0;i<4;i++) g.append(el("circle", { cx:x+w*(.2+.2*i), cy:y+h*(i%2?.3:.75), r:1.8, fill:st.rib, opacity:.6 }));
+g.append(el("rect", { x:x+w/2-w*.09, y, width:w*.18, height:h, fill:st.rib }));
+g.append(el("rect", { x, y:y+h/2-h*.1, width:w, height:h*.2, fill:st.rib }));
+const c = x + w/2, b = w*.3;
+g.append(el("path", { d:`M${c} ${y} q${-b} ${-b*.9} ${-b*1.1} ${-b*.15} q${b*.3} ${b*.45} ${b*1.1} ${b*.15} q${b} ${-b*.9} ${b*1.1} ${-b*.15} q${-b*.3} ${b*.45} ${-b*1.1} ${b*.15}`, fill:st.rib }));
+if (st.shine) g.append(el("rect", { x, y, width:w, height:h, rx:3, fill:"url(#shine)" }));
+}
+[[170,120,"#c8402e"],[235,135,"#f4f1e8"],[140,200,"#d9a531"],[210,210,"#c8402e"],[270,190,"#2f6fb5"],[110,290,"#f4f1e8"],[180,300,"#d9a531"],[250,285,"#c8402e"],[310,300,"#d9a531"],[195,165,"#2f6fb5"]]
+.forEach(([x,y,c]) => $("balls").append(el("circle", { cx:x, cy:y, r:7, fill:c })));
+Object.entries(STYLES).forEach(([k, st]) => {
+const b = document.createElement("button");
+b.type = "button"; b.className = "opt"; b.setAttribute("aria-pressed", k === chosen);
+const s = el("svg", { viewBox:"0 0 64 58" }); drawBox(s, 12, 18, 40, 36, k); b.append(s);
+b.append(document.createTextNode(st.name.split("،")[0]));
+b.onclick = () => { chosen = k; document.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", o === b)); };
+$("boxes").append(b);
+});
+let boxes = [];
+function drawGifts() {
+const g = $("gifts"); g.replaceChildren();
+const list = boxes.slice(0, 30);
+list.forEach((bx, i) => {
+const row = Math.floor(i / 8), col = i % 8;
+const w = 30 + (i*7) % 14, h = 24 + (i*5) % 16;
+const x = 44 + col*40 + (row % 2 ? 20 : 0) + (i*3) % 6;
+const y = 440 - row*28 - h;
+const gr = el("g", { class:"box" });
+gr.append(el("title")); gr.lastChild.textContent = "هدية";
+drawBox(gr, x, y, w, h, bx.style);
+gr.onclick = () => toast(isOpen() ? "انزل تحت عشان تشوف الهدايا" : `متغلفة لحد ${fmt(day(OPEN_DATE))} 🎁`);
+g.append(gr);
+});
+}
+function tick() {
+const t = day(OPEN_DATE).getTime() - Date.now();
+if (t <= 0) { $("count").hidden = true; return; }
+$("cd").textContent = ar(Math.floor(t / 864e5));
+$("ch").textContent = ar(Math.floor(t / 36e5) % 24);
+$("cm").textContent = ar(Math.floor(t / 6e4) % 60);
+}
+function renderTop() {
+$("title").textContent = `شجرة ${OWNER_NAME}`;
+document.title = $("title").textContent;
+$("made").textContent = `اتعملت يوم ${fmt(day(MADE_DATE))}`;
+const n = boxes.length;
+$("num").textContent = n === 0 ? "لسه مفيش هدايا تحت الشجرة" : n === 1 ? "هدية واحدة تحت الشجرة" : n === 2 ? "هديتين تحت الشجرة" : `${ar(n)} ${n <= 10 ? "هدايا" : "هدية"} تحت الشجرة`;
+$("when").textContent = isOpen() ? `اتفتحت يوم ${fmt(day(OPEN_DATE))}.` : `هتتفتح يوم ${fmt(day(OPEN_DATE))}.`;
+$("leave").hidden = isOpen();
+$("onlyHint").textContent = `${OWNER_NAME} بس هيقراها، يوم ${fmt(day(OPEN_DATE))}.`;
+drawGifts(); tick();
+}
+let db = null;
+try {
+db = getFirestore(initializeApp(firebaseConfig));
+} catch (e) {
+$("note").textContent = "في مشكلة في إعدادات Firebase.";
+$("leave").disabled = true;
+}
+if (db) {
+onSnapshot(query(collection(db, "boxes"), orderBy("at")), snap => {
+boxes = snap.docs.map(d => d.data());
+renderTop();
+}, () => { $("note").textContent = "مقدرتش أحمّل الهدايا، جرّب تاني."; });
+if (isOpen()) loadOpened();
+}
+renderTop();
+setInterval(() => { tick(); if (isOpen() && $("opened").hidden && db) { renderTop(); loadOpened(); } }, 30000);
+async function loadOpened() {
+$("opened").hidden = false;
+const grid = $("grid"); grid.replaceChildren();
+try {
+const snap = await getDocs(query(collection(db, "gifts"), orderBy("at")));
+if (snap.empty) { const p = document.createElement("p"); p.textContent = "مفيش هدايا اتسابت."; grid.append(p); return; }
+snap.forEach(d => {
+const g = d.data();
+const c = document.createElement("article"); c.className = "card";
+if (typeof g.img === "string" && g.img.startsWith("data:image/")) {
+const im = document.createElement("img"); im.src = g.img; im.alt = "صورة من " + (g.from || "حد"); im.loading = "lazy";
+im.onclick = () => { $("lightImg").src = g.img; $("light").classList.add("on"); };
+c.append(im);
+}
+const tx = document.createElement("div"); tx.className = "tx";
+const p = document.createElement("p"); p.textContent = g.msg || "";
+const f = document.createElement("div"); f.className = "from"; f.textContent = "— " + (g.from || "من غير اسم");
+tx.append(p, f); c.append(tx); grid.append(c);
+});
+} catch (e) {
+const p = document.createElement("p"); p.textContent = "الهدايا لسه مقفولة أو حصلت مشكلة في التحميل."; grid.append(p);
+}
+}
+const open = id => $(id).classList.add("on");
+const close = () => document.querySelectorAll(".sheet").forEach(s => s.classList.remove("on"));
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = close);
+document.querySelectorAll(".sheet").forEach(s => s.onclick = e => { if (e.target === s) close(); });
+$("light").onclick = () => $("light").classList.remove("on");
+addEventListener("keydown", e => { if (e.key === "Escape") { close(); $("light").classList.remove("on"); } });
+$("leave").onclick = () => open("s1");
+$("next").onclick = () => { $("boxName").textContent = STYLES[chosen].name; close(); open("s2"); };
+$("back").onclick = () => { close(); open("s1"); };
+$("msg").oninput = e => $("len").textContent = `${ar(e.target.value.length)}/٤٠٠`;
+let imgData = null;
+$("file").onchange = async e => {
+const f = e.target.files[0]; if (!f) return;
+$("err").textContent = "";
+if (!f.type.startsWith("image/")) { $("err").textContent = "اختار صورة بس."; return; }
+try {
+imgData = await shrink(f);
+$("prev").src = imgData; $("prev").hidden = false; $("rm").hidden = false;
+} catch { $("err").textContent = "مقدرتش أقرا الصورة دي، جرّب صورة تانية."; }
+};
+$("rm").onclick = () => { imgData = null; $("file").value = ""; $("prev").hidden = true; $("rm").hidden = true; };
+function shrink(file) {
+return new Promise((ok, bad) => {
+const url = URL.createObjectURL(file), im = new Image();
+im.onload = () => {
+let max = 1100, q = 0.8, out;
+const cv = document.createElement("canvas"), cx = cv.getContext("2d");
+do {
+const r = Math.min(1, max / Math.max(im.width, im.height));
+cv.width = Math.round(im.width * r); cv.height = Math.round(im.height * r);
+cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+cx.drawImage(im, 0, 0, cv.width, cv.height);
+out = cv.toDataURL("image/jpeg", q);
+max -= 150; q = Math.max(0.5, q - 0.08);
+} while (out.length > 700000 && max > 300);
+URL.revokeObjectURL(url);
+out.length > 700000 ? bad() : ok(out);
+};
+im.onerror = bad; im.src = url;
+});
+}
+$("form").onsubmit = async e => {
+e.preventDefault();
+const from = $("from").value.trim(), msg = $("msg").value.trim();
+if (!from || !msg) { $("err").textContent = "اكتب اسمك ورسالتك."; return; }
+const btn = $("send"); btn.disabled = true; btn.textContent = "بنغلّف الهدية…";
+try {
+const id = doc(collection(db, "boxes")).id;
+const batch = writeBatch(db);
+batch.set(doc(db, "boxes", id), { style: chosen, at: serverTimestamp() });
+const gift = { from, msg, at: serverTimestamp() };
+if (imgData) gift.img = imgData;
+batch.set(doc(db, "gifts", id), gift);
+await batch.commit();
+close(); e.target.reset(); $("rm").click(); $("len").textContent = "٠/٤٠٠";
+toast("هديتك اتحطت تحت الشجرة 🎁");
+} catch (err) {
+$("err").textContent = "مقدرتش أبعت الهدية، جرّب تاني.";
+}
+btn.disabled = false; btn.textContent = "حطها تحت الشجرة";
+};
+let ac = null, playing = null;
+$("sound").onclick = () => {
+if (playing) { clearInterval(playing); playing = null; $("sound").textContent = "🔇"; return; }
+ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+const notes = [659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0];
+let i = 0;
+playing = setInterval(() => {
+const f = notes[i++ % notes.length]; if (!f) return;
+const o = ac.createOscillator(), g = ac.createGain();
+o.type = "sine"; o.frequency.value = f;
+g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.5);
+o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.5);
+}, 260);
+$("sound").textContent = "🔔";
+};
+function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2500); }
+</script>
+</body>
+</html>
