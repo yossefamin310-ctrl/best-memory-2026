@@ -80,6 +80,8 @@ textarea{min-height:130px;resize:vertical}
 .share code{display:block;background:#f6f7f3;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere;margin:8px 0 12px}
 .row2{display:flex;gap:10px;flex-wrap:wrap}.row2 .btn{flex:1;width:auto}
 .btn.alt{background:#f6f7f3;color:var(--deep);border:1.5px solid var(--deep)}
+.secret{background:#fbf3df;border:1px solid #e6cf92;border-radius:16px;padding:16px;margin-top:14px}
+.secret code{display:block;background:#fff;border:1px solid #e6cf92;border-radius:10px;padding:10px 12px;font-size:12px;overflow-wrap:anywhere;margin:8px 0 12px}
 .mk{color:var(--deep);font-weight:600;text-decoration:underline}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 20px;border-radius:99px;display:none;z-index:30;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -126,7 +128,13 @@ textarea{min-height:130px;resize:vertical}
 <b>Your tree is ready!</b>
 <div class="hint">Send this link to your friends:</div>
 <code id="shareLink"></code>
-<div class="row2"><button class="btn" id="copyBtn" type="button">Copy link</button><a class="btn alt" id="openMine" href="#" style="text-align:center;text-decoration:none;line-height:24px">Open my tree</a></div>
+<div class="row2"><button class="btn" id="copyBtn" type="button">Copy link</button></div>
+<div class="secret">
+<b>🔑 Your secret key link</b>
+<div class="hint">Only this link can open your gifts. Keep it to yourself and save it somewhere safe (like your notes). If you lose it, nobody can open the gifts — not even you.</div>
+<code id="ownerLink"></code>
+<div class="row2"><button class="btn alt" id="copyOwner" type="button">Copy my key link</button><a class="btn alt" id="openMine" href="#" style="text-align:center;text-decoration:none;line-height:24px">Open my tree</a></div>
+</div>
 </div>
 <p class="hint" id="myTreeHint" hidden style="margin-top:14px"></p>
 </div>
@@ -138,6 +146,7 @@ textarea{min-height:130px;resize:vertical}
 <p class="made" style="margin:0 0 14px">Wrap up your favorite photo from this year and leave it under the tree.</p>
 <button class="btn" id="leave">📸 Leave your best memory</button>
 <div class="note" id="note"></div>
+<div class="secret" id="ownerBox" hidden><b>🔑 This is your tree</b><div class="hint">This browser has your key, so only you can open the gifts here on December 25. Keep a copy of your key link in case you switch phones.</div><div class="row2" style="margin-top:10px"><button class="btn alt" id="copyOwner2" type="button">Copy my key link</button></div></div>
 </div>
 </section>
 <section class="opened" id="opened" hidden>
@@ -187,6 +196,46 @@ appId: "1:123149937649:web:a298966abee636347c7250"
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, writeBatch, onSnapshot, getDocs, getDoc, setDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $ = id => document.getElementById(id);
+const toB64 = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const EC = { name: "ECDH", namedCurve: "P-256" };
+const AES = { name: "AES-GCM", length: 256 };
+async function newOwnerKeys() {
+const kp = await crypto.subtle.generateKey(EC, true, ["deriveKey"]);
+const pub = toB64(await crypto.subtle.exportKey("raw", kp.publicKey));
+const j = await crypto.subtle.exportKey("jwk", kp.privateKey);
+return { pub, priv: j.d + "." + j.x + "." + j.y };
+}
+async function sealFor(pubB64, bytes, nameText) {
+const pub = await crypto.subtle.importKey("raw", fromB64(pubB64), EC, false, []);
+const eph = await crypto.subtle.generateKey(EC, true, ["deriveKey"]);
+const key = await crypto.subtle.deriveKey({ name: "ECDH", public: pub }, eph.privateKey, AES, false, ["encrypt"]);
+const iv = crypto.getRandomValues(new Uint8Array(12)), fiv = crypto.getRandomValues(new Uint8Array(12));
+const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, bytes);
+const fct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: fiv }, key, new TextEncoder().encode(nameText));
+return { epk: toB64(await crypto.subtle.exportKey("raw", eph.publicKey)), iv: toB64(iv), ct: toB64(ct), fiv: toB64(fiv), fct: toB64(fct) };
+}
+async function importOwnerKey(str) {
+const [d, x, y] = str.split(".");
+return crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", d, x, y, ext: true }, EC, false, ["deriveKey"]);
+}
+async function openGift(priv, g) {
+const epk = await crypto.subtle.importKey("raw", fromB64(g.epk), EC, false, []);
+const key = await crypto.subtle.deriveKey({ name: "ECDH", public: epk }, priv, AES, false, ["decrypt"]);
+const img = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(g.iv) }, key, fromB64(g.ct));
+const from = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(g.fiv) }, key, fromB64(g.fct)));
+return { from, url: URL.createObjectURL(new Blob([img], { type: "image/jpeg" })) };
+}
+let PUB = "";
+let PRIV = "";
+const keyName = id => "treeKey:" + id;
+if (VALID) {
+const m = location.hash.match(/k=([A-Za-z0-9_\-.]+)/);
+if (m) { PRIV = m[1]; try { localStorage.setItem(keyName(TREE), PRIV); } catch {} history.replaceState(null, "", location.pathname + location.search); }
+else { try { PRIV = localStorage.getItem(keyName(TREE)) || ""; } catch {} }
+}
+const ownerLinkFor = (id, k) => location.origin + location.pathname + "?t=" + id + "#k=" + k;
+async function copyText(t) { try { await navigator.clipboard.writeText(t); toast("Copied ✓"); } catch { toast("Press and hold the link to copy it"); } }
 const day = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
 const fmt = d => d.toLocaleDateString("en-US", { month:"long", day:"numeric", year:"numeric" });
 const isOpen = () => Date.now() >= day(OPEN_DATE).getTime();
@@ -350,16 +399,18 @@ $("createView").hidden = false; $("treeView").hidden = true; $("makeLink").hidde
 document.title = "Best memory of 2026 · Make your tree";
 if (msg) $("createLead").textContent = msg;
 let mine = null; try { mine = JSON.parse(localStorage.getItem("myTree") || "null"); } catch {}
-if (mine && mine.id) { const h = $("myTreeHint"); h.hidden = false; h.textContent = ""; h.append("You already made a tree: "); const a = document.createElement("a"); a.className = "mk"; a.href = "?t=" + encodeURIComponent(mine.id); a.textContent = "open " + (mine.name || "your tree"); h.append(a); }
+if (mine && mine.id) { const h = $("myTreeHint"); h.hidden = false; h.textContent = ""; h.append("You already made a tree: "); const a = document.createElement("a"); a.className = "mk"; let k = ""; try { k = localStorage.getItem(keyName(mine.id)) || ""; } catch {} a.href = "?t=" + encodeURIComponent(mine.id) + (k ? "#k=" + k : ""); a.textContent = "open " + (mine.name || "your tree"); h.append(a); }
 }
 async function startTree() {
 $("treeView").hidden = false; $("createView").hidden = true; $("makeLink").hidden = false;
 try {
 const snap = await getDoc(doc(db, "trees", TREE));
 if (!snap.exists()) { showCreate("We couldn't find that tree. You can make a new one here."); return; }
-const t = snap.data(); OWNER_NAME = t.name || "Someone"; madeAt = t.at && t.at.toDate ? t.at.toDate() : null;
+const t = snap.data(); OWNER_NAME = t.name || "Someone"; madeAt = t.at && t.at.toDate ? t.at.toDate() : null; PUB = typeof t.pub === "string" ? t.pub : "";
 } catch (e) { $("note").textContent = "Couldn't load this tree. Try refreshing."; return; }
 renderTop();
+if (!PUB) { $("leave").disabled = true; $("note").textContent = "This tree was made with an older version. Ask its owner to make a new one."; }
+if (PRIV) { $("ownerBox").hidden = false; $("copyOwner2").onclick = () => copyText(ownerLinkFor(TREE, PRIV)); }
 onSnapshot(query(treeCol("boxes"), orderBy("at")), snap => {
 boxes = snap.docs.map(d => d.data());
 renderTop();
@@ -374,10 +425,13 @@ if (!name) { $("cErr").textContent = "Please write your name."; return; }
 const btn = $("createBtn"); btn.disabled = true; btn.textContent = "Planting your tree…"; $("cErr").textContent = "";
 try {
 const id = doc(collection(db, "trees")).id;
-await setDoc(doc(db, "trees", id), { name, at: serverTimestamp() });
-try { localStorage.setItem("myTree", JSON.stringify({ id, name })); } catch {}
+const keys = await newOwnerKeys();
+await setDoc(doc(db, "trees", id), { name, pub: keys.pub, at: serverTimestamp() });
+try { localStorage.setItem("myTree", JSON.stringify({ id, name })); localStorage.setItem(keyName(id), keys.priv); } catch {}
 const link = location.origin + location.pathname + "?t=" + id;
-$("shareLink").textContent = link; $("openMine").href = "?t=" + id;
+const ol = ownerLinkFor(id, keys.priv);
+$("shareLink").textContent = link; $("ownerLink").textContent = ol; $("openMine").href = "?t=" + id + "#k=" + keys.priv;
+$("copyOwner").onclick = () => copyText(ol);
 $("createForm").hidden = true; $("shareBox").hidden = false; $("myTreeHint").hidden = true;
 } catch (err) { $("cErr").textContent = "Couldn't make your tree. Please try again."; btn.disabled = false; btn.textContent = "🎄 Make my tree"; }
 };
@@ -390,21 +444,26 @@ setInterval(() => { tick(); if (VALID && OWNER_NAME && isOpen() && $("opened").h
 async function loadOpened() {
 $("opened").hidden = false;
 const grid = $("grid"); grid.replaceChildren();
+const say = t => { const p = document.createElement("p"); p.textContent = t; grid.append(p); };
+if (!PRIV) { say(`These memories are wrapped for ${OWNER_NAME} only. Only ${OWNER_NAME} can open them with their key.`); return; }
+let priv;
+try { priv = await importOwnerKey(PRIV); } catch { say("Your key link looks broken. Open the tree from your saved key link."); return; }
 try {
 const snap = await getDocs(query(treeCol("gifts"), orderBy("at")));
 if (snap.empty) { const p = document.createElement("p"); p.textContent = "No memories were left."; grid.append(p); return; }
-snap.forEach(d => {
-const g = d.data();
+let bad = 0;
+for (const d of snap.docs) {
+let g;
+try { g = await openGift(priv, d.data()); } catch { bad++; continue; }
 const c = document.createElement("article"); c.className = "card";
-if (typeof g.img === "string" && g.img.startsWith("data:image/")) {
-const im = document.createElement("img"); im.src = g.img; im.alt = "Photo from " + (g.from || "someone"); im.loading = "lazy";
-im.onclick = () => { $("lightImg").src = g.img; $("light").classList.add("on"); };
+const im = document.createElement("img"); im.src = g.url; im.alt = "Photo from " + (g.from || "someone"); im.loading = "lazy";
+im.onclick = () => { $("lightImg").src = g.url; $("light").classList.add("on"); };
 c.append(im);
-}
 const tx = document.createElement("div"); tx.className = "tx";
 const f = document.createElement("div"); f.className = "from"; f.textContent = "From " + (g.from || "someone special");
 tx.append(f); c.append(tx); grid.append(c);
-});
+}
+if (bad) say(bad === snap.size ? "This key can't open these gifts. Open the tree from your own saved key link." : `${bad} gift(s) couldn't be opened with this key.`);
 } catch (e) {
 const p = document.createElement("p"); p.textContent = "The memories are still wrapped, or something went wrong loading them."; grid.append(p);
 }
@@ -458,7 +517,9 @@ try {
 const id = doc(treeCol("boxes")).id;
 const batch = writeBatch(db);
 batch.set(doc(db, "trees", TREE, "boxes", id), { style: chosen, at: serverTimestamp() });
-const gift = { from, img: imgData, at: serverTimestamp() };
+if (!PUB) throw new Error("no key");
+const sealed = await sealFor(PUB, fromB64(imgData.split(",")[1]), from);
+const gift = Object.assign(sealed, { at: serverTimestamp() });
 batch.set(doc(db, "trees", TREE, "gifts", id), gift);
 await batch.commit();
 close(); e.target.reset(); $("rm").click();
