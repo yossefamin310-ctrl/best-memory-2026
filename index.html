@@ -533,7 +533,7 @@ let ac = null, playing = null;
 $("sound").onclick = () => {
 if (playing) { clearInterval(playing); playing = null; $("sound").textContent = "🔇"; return; }
 ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-const notes = [659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0];
+const notes = [659,0,659,0,659,0,0,0,659,0,659,0,659,0,0,0,659,0,784,0,523,0,0,587,659,0,0,0,0,0,0,0,698,0,698,0,698,0,0,698,698,0,659,0,659,0,659,659,659,0,587,0,587,0,659,0,587,0,0,0,784,0,0,0,659,0,659,0,659,0,0,0,659,0,659,0,659,0,0,0,659,0,784,0,523,0,0,587,659,0,0,0,0,0,0,0,698,0,698,0,698,0,0,698,698,0,659,0,659,0,659,659,784,0,784,0,698,0,587,0,523,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
 let i = 0;
 playing = setInterval(() => {
 const f = notes[i++ % notes.length]; if (!f) return;
@@ -541,7 +541,7 @@ const o = ac.createOscillator(), g = ac.createGain();
 o.type = "sine"; o.frequency.value = f;
 g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.5);
 o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.5);
-}, 260);
+}, 160);
 $("sound").textContent = "🔔";
 };
 function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2500); }
