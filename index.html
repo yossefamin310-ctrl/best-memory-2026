@@ -45,7 +45,7 @@ h1{font-size:clamp(42px,8vw,66px)}
 .card{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
 .card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;cursor:zoom-in}
 .card .tx{padding:12px 16px}
-.card .from{color:var(--deep);font-weight:600}
+.card .from{color:var(--deep);font-weight:600} .card .msg{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:10}
 .sheet.on{display:flex}
 .panel{background:#eceee8;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:14px 22px 22px;animation:up .25s ease}
@@ -143,7 +143,7 @@ textarea{min-height:130px;resize:vertical}
 <div class="made" id="made"></div>
 <div class="stat"><b id="num">Counting gifts…</b><span id="when"></span></div>
 <div class="count" id="count"><div><strong id="cd">0</strong><small>days</small></div><div><strong id="ch">0</strong><small>hours</small></div><div><strong id="cm">0</strong><small>minutes</small></div></div>
-<p class="made" style="margin:0 0 14px">Wrap up your favorite photo from this year and leave it under the tree.</p>
+<p class="made" style="margin:0 0 14px">Wrap up your favorite photo from this year, add a message if you like, and leave it under the tree.</p>
 <button class="btn" id="leave">📸 Leave your best memory</button>
 <div class="note" id="note"></div>
 <div class="secret" id="ownerBox" hidden><b>🔑 This is your tree</b><div class="hint">This browser has your key, so only you can open the gifts here on December 25. Keep a copy of your key link in case you switch phones.</div><div class="row2" style="margin-top:10px"><button class="btn alt" id="copyOwner2" type="button">Copy my key link</button></div></div>
@@ -171,7 +171,7 @@ textarea{min-height:130px;resize:vertical}
 <input type="file" id="file" accept="image/*">
 <div><button type="button" class="rm" id="rm" hidden>Remove photo</button></div>
 </div>
-<label>Your name <span class="hint">(optional)</span><input type="text" id="from" maxlength="40" placeholder="So they know who it's from"></label>
+<label>Message <span class="hint">(optional)</span><textarea id="msg" maxlength="500" placeholder="Write something to go with your photo"></textarea></label><label>Your name <span class="hint">(optional)</span><input type="text" id="from" maxlength="40" placeholder="So they know who it's from"></label>
 <p class="hint" id="onlyHint"></p>
 <p class="err" id="err"></p>
 <div class="foot"><button type="button" class="ghost" id="back">Change the box</button><button class="btn" id="send">Leave it under the tree</button></div>
@@ -206,14 +206,14 @@ const pub = toB64(await crypto.subtle.exportKey("raw", kp.publicKey));
 const j = await crypto.subtle.exportKey("jwk", kp.privateKey);
 return { pub, priv: j.d + "." + j.x + "." + j.y };
 }
-async function sealFor(pubB64, bytes, nameText) {
+async function sealFor(pubB64, bytes, nameText, msgText) {
 const pub = await crypto.subtle.importKey("raw", fromB64(pubB64), EC, false, []);
 const eph = await crypto.subtle.generateKey(EC, true, ["deriveKey"]);
 const key = await crypto.subtle.deriveKey({ name: "ECDH", public: pub }, eph.privateKey, AES, false, ["encrypt"]);
 const iv = crypto.getRandomValues(new Uint8Array(12)), fiv = crypto.getRandomValues(new Uint8Array(12));
 const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, bytes);
 const fct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: fiv }, key, new TextEncoder().encode(nameText));
-return { epk: toB64(await crypto.subtle.exportKey("raw", eph.publicKey)), iv: toB64(iv), ct: toB64(ct), fiv: toB64(fiv), fct: toB64(fct) };
+const miv = crypto.getRandomValues(new Uint8Array(12)); const mct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: miv }, key, new TextEncoder().encode(msgText)); return { epk: toB64(await crypto.subtle.exportKey("raw", eph.publicKey)), iv: toB64(iv), ct: toB64(ct), fiv: toB64(fiv), fct: toB64(fct), miv: toB64(miv), mct: toB64(mct) };
 }
 async function importOwnerKey(str) {
 const [d, x, y] = str.split(".");
@@ -224,7 +224,7 @@ const epk = await crypto.subtle.importKey("raw", fromB64(g.epk), EC, false, []);
 const key = await crypto.subtle.deriveKey({ name: "ECDH", public: epk }, priv, AES, false, ["decrypt"]);
 const img = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(g.iv) }, key, fromB64(g.ct));
 const from = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(g.fiv) }, key, fromB64(g.fct)));
-return { from, url: URL.createObjectURL(new Blob([img], { type: "image/jpeg" })) };
+let msg = ""; if (g.mct && g.miv) msg = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(g.miv) }, key, fromB64(g.mct))); return { from, msg, url: URL.createObjectURL(new Blob([img], { type: "image/jpeg" })) };
 }
 let PUB = "";
 let PRIV = "";
@@ -236,7 +236,7 @@ else { try { PRIV = localStorage.getItem(keyName(TREE)) || ""; } catch {} }
 }
 const ownerLinkFor = (id, k) => location.origin + location.pathname + "?t=" + id + "#k=" + k;
 async function copyText(t) { try { await navigator.clipboard.writeText(t); toast("Copied ✓"); } catch { toast("Press and hold the link to copy it"); } }
-const day = s => { const [y,m,d] = s.split("-").map(Number); return new Date("2026-12-20T00:30:00Z"); };
+const day = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
 const fmt = d => d.toLocaleDateString("en-US", { month:"long", day:"numeric", year:"numeric" });
 const isOpen = () => Date.now() >= day(OPEN_DATE).getTime();
 const NS = "http://www.w3.org/2000/svg";
@@ -461,7 +461,7 @@ im.onclick = () => { $("lightImg").src = g.url; $("light").classList.add("on"); 
 c.append(im);
 const tx = document.createElement("div"); tx.className = "tx";
 const f = document.createElement("div"); f.className = "from"; f.textContent = "From " + (g.from || "someone special");
-tx.append(f); c.append(tx); grid.append(c);
+tx.append(f); if (g.msg) { const m = document.createElement("p"); m.className = "msg"; m.textContent = g.msg; tx.append(m); } c.append(tx); grid.append(c);
 }
 if (bad) say(bad === snap.size ? "This key can't open these gifts. Open the tree from your own saved key link." : `${bad} gift(s) couldn't be opened with this key.`);
 } catch (e) {
@@ -511,14 +511,14 @@ im.onerror = bad; im.src = url;
 $("form").onsubmit = async e => {
 e.preventDefault();
 const from = $("from").value.trim();
-if (!imgData) { $("err").textContent = "Please choose a photo first."; return; }
+const msg = $("msg").value.trim().slice(0, 500); if (!imgData) { $("err").textContent = "Please choose a photo first."; return; }
 const btn = $("send"); btn.disabled = true; btn.textContent = "Wrapping your gift…";
 try {
 const id = doc(treeCol("boxes")).id;
 const batch = writeBatch(db);
 batch.set(doc(db, "trees", TREE, "boxes", id), { style: chosen, at: serverTimestamp() });
 if (!PUB) throw new Error("no key");
-const sealed = await sealFor(PUB, fromB64(imgData.split(",")[1]), from);
+const sealed = await sealFor(PUB, fromB64(imgData.split(",")[1]), from, msg);
 const gift = Object.assign(sealed, { at: serverTimestamp() });
 batch.set(doc(db, "trees", TREE, "gifts", id), gift);
 await batch.commit();
