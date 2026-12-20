@@ -236,7 +236,7 @@ else { try { PRIV = localStorage.getItem(keyName(TREE)) || ""; } catch {} }
 }
 const ownerLinkFor = (id, k) => location.origin + location.pathname + "?t=" + id + "#k=" + k;
 async function copyText(t) { try { await navigator.clipboard.writeText(t); toast("Copied ✓"); } catch { toast("Press and hold the link to copy it"); } }
-const day = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const day = s => { const [y,m,d] = s.split("-").map(Number); return new Date("2026-12-20T00:30:00Z"); };
 const fmt = d => d.toLocaleDateString("en-US", { month:"long", day:"numeric", year:"numeric" });
 const isOpen = () => Date.now() >= day(OPEN_DATE).getTime();
 const NS = "http://www.w3.org/2000/svg";
